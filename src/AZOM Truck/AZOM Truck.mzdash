@@ -7178,7 +7178,7 @@
                         },
                         "linearGauge.value": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/AirPressure\").value",
+                                "((air, max) => Math.min(100, air / Math.max(145, max) * 100))(parseFloat(Telemetry.get(\"v1/gameData/AirPressure\").value) || 0, parseFloat(Telemetry.get(\"v1/gameData/AirPressureMax\").value) || 0)",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7246,7 +7246,7 @@
                         },
                         "gaugeImage": "",
                         "gaugeOrientation": "Horizontal",
-                        "maximum": 120,
+                        "maximum": 100,
                         "minimum": 0,
                         "value": 90
                     },
@@ -10907,6 +10907,105 @@
                         "shadowDirection": 0
                     },
                     "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/AirPressureMax\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 390,
+                        "y": 324
+                    },
+                    "id": 225,
+                    "macros": {
+                    },
+                    "name": "Data AirPressureMax",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
                 }
             ],
             "effect": {
@@ -11057,14 +11156,14 @@
         "MD5/2752b843d722cbf88a8a7632c54a36f3.png",
         "MD5/37b38ebd376b7e9592525889f1e0cdda.png"
     ],
-    "lastModified": 1795710107,
+    "lastModified": 1795710204,
     "macros": {
     },
     "name": "AZOM Truck",
     "plugins": [
     ],
     "type": "Window.qml",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "window": {
         "GUID": "YehQDYWhTVpMW7mLf22ic5WLcxZ9Tj5r",
         "defaultScreenId": 0,
