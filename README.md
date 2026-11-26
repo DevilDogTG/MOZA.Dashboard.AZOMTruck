@@ -32,6 +32,7 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 |---|---|---|
 | `AirPressure` | built-in | `TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure` |
 | `AirPressureCritical` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressureEmergency` |
+| `AirPressureMax` | custom | JavaScript, below |
 | `AirPressureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressure` |
 | `AutoHighBeam` | custom | `isnull([DDTruckPlugin.Lights.AutoHighBeam], false)` |
 | `BatteryVoltageWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.BatteryVoltage` |
@@ -91,6 +92,15 @@ otherwise; the dashboard shows `DD` or `OD` from it. Its mapping, in full:
 
 ```text
 js:var g = $prop('DataCorePlugin.GameRawData.TruckValues.CurrentValues.DashboardValues.GearDashboards'); if (!(g >= 10)) return 0; var r = $prop('DataCorePlugin.GameRawData.TruckValues.ConstantsValues.MotorValues.GearRatiosForward' + g); return r == 1 ? 1 : (r < 1 ? 2 : 0);
+```
+
+`AirPressureMax` is the air gauge's full scale in psi, as in Trucker Information: the telemetry has no air tank maximum,
+so it is 145 (the game's default 10 bar tank) or the highest reading seen on the current truck, whichever is higher.
+Readings of 250 and above are ignored as glitches. The dashboard shows the air pressure as a share of it, and falls back
+to 145 when the channel is not mapped. Its mapping, in full:
+
+```text
+js:var truck = $prop('DataCorePlugin.GameRawData.TruckValues.ConstantsValues.Id') || ''; var p = $prop('DataCorePlugin.GameRawData.TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure') || 0; var peaks = typeof root === 'undefined' ? {} : (root['airPeaks'] = root['airPeaks'] || {}); var peak = peaks[truck] || 0; if (p > peak && p < 250) { peak = p; peaks[truck] = peak; } return Math.max(145, Math.ceil(peak));
 ```
 
 ## Layout
