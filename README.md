@@ -16,6 +16,8 @@ bar indicators, the damage section and the gear logic follow it.
   `RS21-W17-HW RGB-DU-V11`)
 - ETS2 or ATS telemetry reaching the wheel as `v1/gameData/*` channels, through the MOZA SimHub plugin with the
   [channel mappings](#channel-mappings) below
+- Optional: the [DevDogs Truck Simulator](https://github.com/DevilDogTG/SimHub.Plugins.TruckSimulator) SimHub plugin
+  1.2.0 or later, for the AUTO high beam icon (`AutoHighBeam`). Without it the high beam icon shows plain On.
 
 ## Channel mappings
 
@@ -24,13 +26,14 @@ default; custom ones show nothing until they are mapped. Keep these in the plugi
 `.mzdash` gets a fresh per-dashboard mapping set. A borrowed (custom) channel is numeric only, so text such as the gear
 letter is worked out in the dashboard, not in a mapping.
 
-Paths are relative to `DataCorePlugin.GameRawData.`.
+Paths are relative to `DataCorePlugin.GameRawData.`, except those that start with another plugin's name.
 
 | Channel | Kind | Mapping |
 |---|---|---|
 | `AirPressure` | built-in | `TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure` |
 | `AirPressureCritical` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressureEmergency` |
 | `AirPressureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressure` |
+| `AutoHighBeam` | custom | `isnull([DDTruckPlugin.Lights.AutoHighBeam], false)` |
 | `BatteryVoltageWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.BatteryVoltage` |
 | `BeaconLight` | built-in | `TruckValues.CurrentValues.LightsValues.Beacon` |
 | `Brake` | built-in | plugin default |
