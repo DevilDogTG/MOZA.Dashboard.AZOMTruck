@@ -22,9 +22,11 @@ bar indicators, the damage section and the gear logic follow it.
 ## Channel mappings
 
 The plugin feeds each `v1/gameData/<name>` channel from a SimHub property or formula. Built-in channels have a plugin
-default; custom ones show nothing until they are mapped. Keep these in the plugin's ETS2 master defaults: a re-uploaded
-`.mzdash` gets a fresh per-dashboard mapping set. A borrowed (custom) channel is numeric only, so text such as the gear
-letter is worked out in the dashboard, not in a mapping.
+default; custom ones show nothing until they are mapped. The plugin keeps a mapping set for this dashboard
+(`AZOM Truck`) and starts a new set from its ETS2 master defaults, so keep every mapping in the master defaults. A
+channel that a newer version adds is not copied into a set that already exists: map it in the `AZOM Truck` set as
+well. A borrowed (custom) channel is numeric only, so text such as the gear letter is worked out in the dashboard, not
+in a mapping.
 
 Paths are relative to `DataCorePlugin.GameRawData.`, except those that start with another plugin's name.
 
