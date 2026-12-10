@@ -5307,7 +5307,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "(() => {\n  const range = parseFloat(Telemetry.get(\"v1/gameData/FuelRange\").value) || 0;\n  return range > 0 ? \"( \" + range.toFixed(0) + \" Km )\" : \"( N/a Km )\";\n})()",
+                                "((range, factor) => {\n  // Units: the game's distance unit through the DevDogs plugin; 1 (km) when the channel is not mapped.\n  const f = factor > 0 ? factor : 1;\n  const unit = f < 1 ? \" mi )\" : \" Km )\";\n  return range > 0 ? \"( \" + (range * f).toFixed(0) + unit : \"( N/a\" + unit;\n})(parseFloat(Telemetry.get(\"v1/gameData/FuelRange\").value) || 0, Number(Telemetry.get(\"v1/gameData/UnitsDistanceFactor\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -5406,7 +5406,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "(() => {\n  const fuel = parseFloat(Telemetry.get(\"v1/gameData/Fuel\").value) || 0;\n  const cap = parseFloat(Telemetry.get(\"v1/gameData/FuelCapacity\").value) || 0;\n  return fuel.toFixed(2) + \" / \" + cap.toFixed(0) + \"L\";\n})()",
+                                "((fuel, cap, factor) => {\n  // Units: the game's volume unit (litres, US or imperial gallons); 1 (litres) when the channel is not mapped.\n  const f = factor > 0 ? factor : 1;\n  return (fuel * f).toFixed(2) + \" / \" + (cap * f).toFixed(0) + (f < 1 ? \" gal\" : \"L\");\n})(parseFloat(Telemetry.get(\"v1/gameData/Fuel\").value) || 0, parseFloat(Telemetry.get(\"v1/gameData/FuelCapacity\").value) || 0, Number(Telemetry.get(\"v1/gameData/UnitsVolumeFactor\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -5791,7 +5791,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/NavigationSpeedLimit\").value",
+                                "((speed, factor) => Math.round(speed * (factor > 0 ? factor : 1)))(Number(Telemetry.get(\"v1/gameData/NavigationSpeedLimit\").value), Number(Telemetry.get(\"v1/gameData/UnitsSpeedFactor\").value))",
                                 "((r=Number(_result),fc=((n,d)=>(([i,p=\"\"])=>`${i}${d?`.${(p+(\"0\".repeat(d))).slice(0,d)}`:\"\"}`)(n.toString().split(\".\"))))=>isNaN(r)?undefined:fc(r, 0))()"
                             ],
                             "type": "METHOD_CHAINING"
@@ -5890,7 +5890,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/SpeedKmh\").value",
+                                "((speed, factor) => Math.round(speed * (factor > 0 ? factor : 1)))(Number(Telemetry.get(\"v1/gameData/SpeedKmh\").value), Number(Telemetry.get(\"v1/gameData/UnitsSpeedFactor\").value))",
                                 "((r=Number(_result),fc=((n,d)=>(([i,p=\"\"])=>`${i}${d?`.${(p+(\"0\".repeat(d))).slice(0,d)}`:\"\"}`)(n.toString().split(\".\"))))=>isNaN(r)?undefined:fc(r, 0))()"
                             ],
                             "type": "METHOD_CHAINING"
@@ -6123,7 +6123,7 @@
                         },
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/CruiseControlSpeedKmh\").value ?? 0",
+                                "((speed, factor) => Math.round((speed || 0) * (factor > 0 ? factor : 1)))(Number(Telemetry.get(\"v1/gameData/CruiseControlSpeedKmh\").value), Number(Telemetry.get(\"v1/gameData/UnitsSpeedFactor\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7549,7 +7549,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/OilTemperature\").value",
+                                "((temp, fahrenheit) => Math.round((fahrenheit > 0 ? temp * 1.8 + 32 : temp) * 10) / 10)(Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/UnitsFahrenheit\").value))",
                                 "((r=Number(_result),fc=((n,d)=>(([i,p=\"\"])=>`${i}${d?`.${(p+(\"0\".repeat(d))).slice(0,d)}`:\"\"}`)(n.toString().split(\".\"))))=>isNaN(r)?undefined:fc(r, 1))()"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7867,7 +7867,7 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/WaterTemperature\").value",
+                                "((temp, fahrenheit) => Math.round((fahrenheit > 0 ? temp * 1.8 + 32 : temp) * 10) / 10)(Number(Telemetry.get(\"v1/gameData/WaterTemperature\").value), Number(Telemetry.get(\"v1/gameData/UnitsFahrenheit\").value))",
                                 "((r=Number(_result),fc=((n,d)=>(([i,p=\"\"])=>`${i}${d?`.${(p+(\"0\".repeat(d))).slice(0,d)}`:\"\"}`)(n.toString().split(\".\"))))=>isNaN(r)?undefined:fc(r, 1))()"
                             ],
                             "type": "METHOD_CHAINING"
@@ -11006,6 +11006,402 @@
                         "shadowDirection": 0
                     },
                     "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/UnitsSpeedFactor\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 468,
+                        "y": 324
+                    },
+                    "id": 226,
+                    "macros": {
+                    },
+                    "name": "Data UnitsSpeedFactor",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/UnitsDistanceFactor\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 546,
+                        "y": 324
+                    },
+                    "id": 227,
+                    "macros": {
+                    },
+                    "name": "Data UnitsDistanceFactor",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/UnitsVolumeFactor\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 624,
+                        "y": 324
+                    },
+                    "id": 228,
+                    "macros": {
+                    },
+                    "name": "Data UnitsVolumeFactor",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/UnitsFahrenheit\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 702,
+                        "y": 324
+                    },
+                    "id": 229,
+                    "macros": {
+                    },
+                    "name": "Data UnitsFahrenheit",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
                 }
             ],
             "effect": {
@@ -11156,14 +11552,14 @@
         "MD5/2752b843d722cbf88a8a7632c54a36f3.png",
         "MD5/37b38ebd376b7e9592525889f1e0cdda.png"
     ],
-    "lastModified": 1795710204,
+    "lastModified": 1796890703,
     "macros": {
     },
     "name": "AZOM Truck",
     "plugins": [
     ],
     "type": "Window.qml",
-    "version": "1.3.1",
+    "version": "1.4.0",
     "window": {
         "GUID": "YehQDYWhTVpMW7mLf22ic5WLcxZ9Tj5r",
         "defaultScreenId": 0,
