@@ -38,6 +38,11 @@ channel that a newer version adds is not copied into a set that already exists: 
 well. A borrowed (custom) channel is numeric only, so text such as the gear letter is worked out in the dashboard, not
 in a mapping.
 
+The plugin keeps the dashboard choice and the mapping set per game profile, so setting up ETS2 does not set up ATS.
+If the ATS profile does not use the AZOM Truck dashboard or has no `AZOM Truck` set, only the built-in channels reach
+the wheel in ATS and every custom channel stays at 0: the values stay metric and the custom fields stay empty. Give
+the ATS profile the AZOM Truck dashboard and the same mappings as ETS2.
+
 Paths are relative to `DataCorePlugin.GameRawData.`, except those that start with another plugin's name.
 
 | Channel | Kind | Mapping |
