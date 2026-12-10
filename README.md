@@ -6,7 +6,7 @@ oil and water temperatures, air pressure, warning lights, truck and trailer dama
 
 It carries the information of the SimHub dashboard
 [Trucker Information](https://github.com/DevilDogTG/SimHub.Dashboards.TruckerInfomation) in a smaller layout: the top
-bar indicators, the damage section and the gear logic follow it.
+bar indicators, the damage section, the gear logic and the units follow it.
 
 ![AZOM Truck](src/AZOM%20Truck/1.png)
 
@@ -18,6 +18,16 @@ bar indicators, the damage section and the gear logic follow it.
   [channel mappings](#channel-mappings) below
 - Optional: the [DevDogs Truck Simulator](https://github.com/DevilDogTG/SimHub.Plugins.TruckSimulator) SimHub plugin
   1.2.0 or later, for the AUTO high beam icon (`AutoHighBeam`). Without it the high beam icon shows plain On.
+- Optional: the same plugin 1.5.0 or later, for values in the game's units (the `Units...` channels). Without it the
+  dashboard shows metric units.
+
+## Units
+
+As in Trucker Information, the speed, speed limit, cruise speed, fuel range, fuel in the tank and the oil and water
+temperatures follow the game's Regional settings (Options): mph and miles, US or imperial gallons, °F. The plugin
+reads them from the loaded profile and publishes a factor for each; the `Units...` channels carry those factors and
+the dashboard multiplies by them. A `Units...` channel that is not mapped counts as metric. The gauges and the warning
+thresholds stay metric, so a gauge reads the same whatever the units.
 
 ## Channel mappings
 
@@ -85,6 +95,10 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `TrailerAttached` | custom | `TrailerValues01.Attached` |
 | `TrailerAxleLifted` | custom | `TruckValues.CurrentValues.TrailerLiftAxleIndicator` |
 | `TruckAxleLifted` | custom | `TruckValues.CurrentValues.LiftAxleIndicator` |
+| `UnitsDistanceFactor` | custom | `isnull([DDTruckPlugin.Units.DistanceFactor], 1)` |
+| `UnitsFahrenheit` | custom | `isnull([DDTruckPlugin.Units.Fahrenheit], false)` |
+| `UnitsSpeedFactor` | custom | `isnull([DDTruckPlugin.Units.SpeedFactor], 1)` |
+| `UnitsVolumeFactor` | custom | `isnull([DDTruckPlugin.Units.VolumeFactor], 1)` |
 | `WaterTemperature` | custom | `TruckValues.CurrentValues.DashboardValues.WaterTemperature` |
 | `WaterTemperatureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.WaterTemperature` |
 | `Wipers` | built-in | `TruckValues.CurrentValues.DashboardValues.Wipers` |
