@@ -46,9 +46,16 @@
                     "actions": {
                     },
                     "binding": {
+                        "general.visible": {
+                            "methods": [
+                                "((name) => {\n  // The gear as the truck's own dashboard names it (C1, C, OD, R2 ...): SimHub's GearDisplayName.\n  const text = name === undefined || name === null ? '' : String(name); return text !== '' && text !== '0' && text !== 'undefined' && text !== 'null';\n})(Telemetry.get(\"v1/gameData/VehicleTag1\").value)",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        },
                         "text.text": {
                             "methods": [
-                                "((gear, forwardCount, reverseCount, ratioType) => {\n  if (isNaN(gear)) return '';\n  if (gear == 0) return 'N';\n  if (gear < 0) return reverseCount == 1 ? 'R' : 'R' + (-gear);\n  const crawlers = forwardCount == 13 ? 1 : (forwardCount == 14 ? 2 : 0);\n  if (gear <= crawlers) return 'C' + gear;\n  // ratioType: 1 = direct drive (ratio 1), 2 = overdrive (ratio < 1), worked out SimHub-side.\n  if (gear >= 10 && ratioType == 1) return 'DD';\n  if (gear >= 10 && ratioType == 2) return 'OD';\n  return String(gear - crawlers);\n})(Number(Telemetry.get(\"v1/gameData/Gear\").value), Number(Telemetry.get(\"v1/gameData/ForwardGearCount\").value), Number(Telemetry.get(\"v1/gameData/ReverseGearCount\").value), Number(Telemetry.get(\"v1/gameData/GearRatioType\").value))",
+                                "Telemetry.get(\"v1/gameData/VehicleTag1\").value",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -111,6 +118,112 @@
                     "macros": {
                     },
                     "name": "Current gear",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 90,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "undefined",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "general.visible": {
+                            "methods": [
+                                "((name) => {\n  // Shown while VehicleTag1 holds no gear name.\n  const text = name === undefined || name === null ? '' : String(name); return !(text !== '' && text !== '0' && text !== 'undefined' && text !== 'null');\n})(Telemetry.get(\"v1/gameData/VehicleTag1\").value)",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        },
+                        "text.text": {
+                            "methods": [
+                                "((gear, reverseCount) => {\n  if (isNaN(gear)) return '';\n  if (gear == 0) return 'N';\n  if (gear < 0) return reverseCount == 1 ? 'R' : 'R' + (-gear);\n  return String(gear);\n})(Number(Telemetry.get(\"v1/gameData/Gear\").value), Number(Telemetry.get(\"v1/gameData/ReverseGearCount\").value))",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 150,
+                        "locked": false,
+                        "visible": true,
+                        "width": 150,
+                        "x": 550,
+                        "y": 98
+                    },
+                    "id": 231,
+                    "macros": {
+                    },
+                    "name": "Current gear number",
                     "plugins": [
                     ],
                     "text": {
@@ -9726,105 +9839,6 @@
                     "binding": {
                         "text.text": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/ForwardGearCount\").value",
-                                "_result"
-                            ],
-                            "type": "METHOD_CHAINING"
-                        }
-                    },
-                    "borderStyle": {
-                        "allBorders": 0,
-                        "allCornerRadius": 0,
-                        "borderColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "bordersBottom": 0,
-                        "bordersLeft": 0,
-                        "bordersRight": 0,
-                        "bordersTop": 0,
-                        "radiusBottomLeft": 0,
-                        "radiusBottomRight": 0,
-                        "radiusTopLeft": 0,
-                        "radiusTopRight": 0
-                    },
-                    "children": [
-                    ],
-                    "effect": {
-                        "blinkDelay": 250,
-                        "blinkEnabled": false,
-                        "blurRadius": 0,
-                        "gravitySensorEnabled": false,
-                        "opacity": 100,
-                        "outerShadow": {
-                            "blur": 0,
-                            "color": {
-                                "color": "#00000000",
-                                "type": "SOLID"
-                            },
-                            "depth": 0,
-                            "direction": 0
-                        },
-                        "rotation": 0
-                    },
-                    "general": {
-                        "backgroundColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "borderColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "borderRadius": 0,
-                        "borderWidth": 0,
-                        "height": 22,
-                        "locked": true,
-                        "visible": true,
-                        "width": 76,
-                        "x": 234,
-                        "y": 300
-                    },
-                    "id": 212,
-                    "macros": {
-                    },
-                    "name": "Data ForwardGearCount",
-                    "plugins": [
-                    ],
-                    "text": {
-                        "fontColor": {
-                            "color": "#FFFFFFFF",
-                            "type": "SOLID"
-                        },
-                        "fontFamily": "FRIZON",
-                        "fontSize": 12,
-                        "fontWeight": 500,
-                        "horizontalAlignment": "AlignCenter",
-                        "paddingBottom": 0,
-                        "paddingLeft": 0,
-                        "paddingRight": 0,
-                        "paddingTop": 0,
-                        "text": "0",
-                        "verticalAlignment": "AlignCenter",
-                        "wrapText": false
-                    },
-                    "textEffect": {
-                        "shadowBlur": 0,
-                        "shadowColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "shadowDepth": 0,
-                        "shadowDirection": 0
-                    },
-                    "type": "Text.qml"
-                },
-                {
-                    "actions": {
-                    },
-                    "binding": {
-                        "text.text": {
-                            "methods": [
                                 "Telemetry.get(\"v1/gameData/Fuel\").value",
                                 "_result"
                             ],
@@ -10086,105 +10100,6 @@
                     "macros": {
                     },
                     "name": "Data FuelRange",
-                    "plugins": [
-                    ],
-                    "text": {
-                        "fontColor": {
-                            "color": "#FFFFFFFF",
-                            "type": "SOLID"
-                        },
-                        "fontFamily": "FRIZON",
-                        "fontSize": 12,
-                        "fontWeight": 500,
-                        "horizontalAlignment": "AlignCenter",
-                        "paddingBottom": 0,
-                        "paddingLeft": 0,
-                        "paddingRight": 0,
-                        "paddingTop": 0,
-                        "text": "0",
-                        "verticalAlignment": "AlignCenter",
-                        "wrapText": false
-                    },
-                    "textEffect": {
-                        "shadowBlur": 0,
-                        "shadowColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "shadowDepth": 0,
-                        "shadowDirection": 0
-                    },
-                    "type": "Text.qml"
-                },
-                {
-                    "actions": {
-                    },
-                    "binding": {
-                        "text.text": {
-                            "methods": [
-                                "Telemetry.get(\"v1/gameData/GearRatioType\").value",
-                                "_result"
-                            ],
-                            "type": "METHOD_CHAINING"
-                        }
-                    },
-                    "borderStyle": {
-                        "allBorders": 0,
-                        "allCornerRadius": 0,
-                        "borderColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "bordersBottom": 0,
-                        "bordersLeft": 0,
-                        "bordersRight": 0,
-                        "bordersTop": 0,
-                        "radiusBottomLeft": 0,
-                        "radiusBottomRight": 0,
-                        "radiusTopLeft": 0,
-                        "radiusTopRight": 0
-                    },
-                    "children": [
-                    ],
-                    "effect": {
-                        "blinkDelay": 250,
-                        "blinkEnabled": false,
-                        "blurRadius": 0,
-                        "gravitySensorEnabled": false,
-                        "opacity": 100,
-                        "outerShadow": {
-                            "blur": 0,
-                            "color": {
-                                "color": "#00000000",
-                                "type": "SOLID"
-                            },
-                            "depth": 0,
-                            "direction": 0
-                        },
-                        "rotation": 0
-                    },
-                    "general": {
-                        "backgroundColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "borderColor": {
-                            "color": "#00000000",
-                            "type": "SOLID"
-                        },
-                        "borderRadius": 0,
-                        "borderWidth": 0,
-                        "height": 22,
-                        "locked": true,
-                        "visible": true,
-                        "width": 76,
-                        "x": 546,
-                        "y": 300
-                    },
-                    "id": 216,
-                    "macros": {
-                    },
-                    "name": "Data GearRatioType",
                     "plugins": [
                     ],
                     "text": {
@@ -11402,6 +11317,105 @@
                         "shadowDirection": 0
                     },
                     "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/VehicleTag1\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 234,
+                        "y": 300
+                    },
+                    "id": 230,
+                    "macros": {
+                    },
+                    "name": "Data VehicleTag1",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
                 }
             ],
             "effect": {
@@ -11552,14 +11566,14 @@
         "MD5/2752b843d722cbf88a8a7632c54a36f3.png",
         "MD5/37b38ebd376b7e9592525889f1e0cdda.png"
     ],
-    "lastModified": 1796890703,
+    "lastModified": 1797612350,
     "macros": {
     },
     "name": "AZOM Truck",
     "plugins": [
     ],
     "type": "Window.qml",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "window": {
         "GUID": "YehQDYWhTVpMW7mLf22ic5WLcxZ9Tj5r",
         "defaultScreenId": 0,
