@@ -1,7 +1,7 @@
 # ADR-0001: Compute display text in the dashboard, not in plugin mappings
 
 **Date:** 2026-11-08
-**Status:** accepted
+**Status:** accepted; for the gear, superseded by ADR-0002 (gear names from a built-in text channel)
 **Deciders:** Supawat Tanmanee (maintainer), PR #3
 
 ## Context
