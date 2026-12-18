@@ -1,12 +1,12 @@
 # MOZA Dashboard: AZOM Truck
 
 A 780x248 single-screen MOZA dashboard for the W17 wheel display in Euro Truck Simulator 2 and American Truck
-Simulator: speed, cruise control, navigation speed limit, RPM, gear (crawler, DD/OD) and gearbox type, fuel and range,
+Simulator: speed, cruise control, navigation speed limit, RPM, gear (named as on the truck) and gearbox type, fuel and range,
 oil and water temperatures, air pressure, warning lights, truck and trailer damage, axle lift, game clock and rest time.
 
 It carries the information of the SimHub dashboard
 [Trucker Information](https://github.com/DevilDogTG/SimHub.Dashboards.TruckerInfomation) in a smaller layout: the top
-bar indicators, the damage section, the gear logic and the units follow it.
+bar indicators, the damage section, the gear names and the units follow it.
 
 ![AZOM Truck](src/AZOM%20Truck/1.png)
 
@@ -16,6 +16,7 @@ bar indicators, the damage section, the gear logic and the units follow it.
   `RS21-W17-HW RGB-DU-V11`)
 - ETS2 or ATS telemetry reaching the wheel as `v1/gameData/*` channels, through the MOZA SimHub plugin with the
   [channel mappings](#channel-mappings) below
+- SimHub 9.13.12 or later, for the gear names (`VehicleTag1`). Without it the gear shows plain numbers.
 - Optional: the [DevDogs Truck Simulator](https://github.com/DevilDogTG/SimHub.Plugins.TruckSimulator) SimHub plugin
   1.2.0 or later, for the AUTO high beam icon (`AutoHighBeam`). Without it the high beam icon shows plain On.
 - Optional: the same plugin 1.5.0 or later, for values in the game's units (the `Units...` channels). Without it the
@@ -29,21 +30,32 @@ reads them from the loaded profile and publishes a factor for each; the `Units..
 the dashboard multiplies by them. A `Units...` channel that is not mapped counts as metric. The gauges and the warning
 thresholds stay metric, so a gauge reads the same whatever the units.
 
+## Gear
+
+As in Trucker Information, the gear is named the way the truck's own dashboard names it: `C1`, `C`, `OD`, `R2` and so
+on. SimHub 9.13.12 reads the names from the game (`GameData.GearDisplayName`): from your own corrections in SimHub's
+ETS2/ATS game settings (Gear names), else from its list of known gearboxes, else as plain numbers with `R` or `R1`,
+`R2`... for reverse. The built-in text channel `VehicleTag1` carries the name to the wheel, which shows it as it is
+(text channels update up to four times a second). While `VehicleTag1` is not mapped, the dashboard shows SimHub's
+plain names from the `Gear` number instead. Why a text channel: [ADR-0002](docs/adr/ADR-0002-gear-names-from-a-text-channel.md).
+
 ## Channel mappings
 
 The plugin feeds each `v1/gameData/<name>` channel from a SimHub property or formula. Built-in channels have a plugin
 default; custom ones show nothing until they are mapped. The plugin keeps a mapping set for this dashboard
 (`AZOM Truck`) and starts a new set from its ETS2 master defaults, so keep every mapping in the master defaults. A
 channel that a newer version adds is not copied into a set that already exists: map it in the `AZOM Truck` set as
-well. A borrowed (custom) channel is numeric only, so text such as the gear letter is worked out in the dashboard, not
-in a mapping.
+well. A borrowed (custom) channel is numeric only, so text is worked out in the dashboard, not in a mapping
+([ADR-0001](docs/adr/ADR-0001-compute-display-text-in-the-dashboard.md)); the gear name is the one exception, carried by
+the built-in text channel `VehicleTag1`.
 
 The plugin keeps the dashboard choice and the mapping set per game profile, so setting up ETS2 does not set up ATS.
 If the ATS profile does not use the AZOM Truck dashboard or has no `AZOM Truck` set, only the built-in channels reach
 the wheel in ATS and every custom channel stays at 0: the values stay metric and the custom fields stay empty. Give
 the ATS profile the AZOM Truck dashboard and the same mappings as ETS2.
 
-Paths are relative to `DataCorePlugin.GameRawData.`, except those that start with another plugin's name.
+Paths are relative to `DataCorePlugin.GameRawData.`, except those that start with a plugin's name
+(`DataCorePlugin.GameData.`, `DDTruckPlugin.`).
 
 | Channel | Kind | Mapping |
 |---|---|---|
@@ -67,14 +79,12 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `DifferentialLock` | custom | `TruckValues.CurrentValues.DifferentialLock` |
 | `ElectricEnabled` | custom | `TruckValues.CurrentValues.ElectricEnabled` |
 | `EngineBrake` | built-in | `TruckValues.CurrentValues.MotorValues.BrakeValues.MotorBrake` |
-| `ForwardGearCount` | custom | `TruckValues.ConstantsValues.MotorValues.ForwardGearCount` |
 | `Fuel` | built-in | `TruckValues.CurrentValues.DashboardValues.FuelValue.Amount` |
 | `FuelCapacity` | built-in | `TruckValues.ConstantsValues.CapacityValues.Fuel` |
 | `FuelRange` | built-in | `TruckValues.CurrentValues.DashboardValues.FuelValue.Range` |
 | `GameClockHH` | custom | `format([TimeAbsolute],'hh')` |
 | `GameClockMM` | custom | `format([TimeAbsolute],'mm')` |
 | `Gear` | built-in | `TruckValues.CurrentValues.DashboardValues.GearDashboards` |
-| `GearRatioType` | custom | JavaScript, below |
 | `GearboxTypeAutomatic` | custom | `[TruckValues.ConstantsValues.MotorValues.ShifterTypeValue]='Automatic' or [TruckValues.ConstantsValues.MotorValues.ShifterTypeValue]='Arcade'` |
 | `GearboxTypeHShifter` | custom | `[TruckValues.ConstantsValues.MotorValues.ShifterTypeValue]='HShifter'` |
 | `GearboxTypeSequential` | custom | `[TruckValues.ConstantsValues.MotorValues.ShifterTypeValue]='Manual'` |
@@ -104,16 +114,10 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `UnitsFahrenheit` | custom | `isnull([DDTruckPlugin.Units.Fahrenheit], false)` |
 | `UnitsSpeedFactor` | custom | `isnull([DDTruckPlugin.Units.SpeedFactor], 1)` |
 | `UnitsVolumeFactor` | custom | `isnull([DDTruckPlugin.Units.VolumeFactor], 1)` |
+| `VehicleTag1` | built-in | `DataCorePlugin.GameData.GearDisplayName` (text) |
 | `WaterTemperature` | custom | `TruckValues.CurrentValues.DashboardValues.WaterTemperature` |
 | `WaterTemperatureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.WaterTemperature` |
 | `Wipers` | built-in | `TruckValues.CurrentValues.DashboardValues.Wipers` |
-
-`GearRatioType` is 1 when gear 10 or above is direct drive (ratio 1), 2 when it is an overdrive (ratio below 1), and 0
-otherwise; the dashboard shows `DD` or `OD` from it. Its mapping, in full:
-
-```text
-js:var g = $prop('DataCorePlugin.GameRawData.TruckValues.CurrentValues.DashboardValues.GearDashboards'); if (!(g >= 10)) return 0; var r = $prop('DataCorePlugin.GameRawData.TruckValues.ConstantsValues.MotorValues.GearRatiosForward' + g); return r == 1 ? 1 : (r < 1 ? 2 : 0);
-```
 
 `AirPressureMax` is the air gauge's full scale in psi, as in Trucker Information: the telemetry has no air tank maximum,
 so it is 145 (the game's default 10 bar tank) or the highest reading seen on the current truck, whichever is higher.
@@ -155,7 +159,8 @@ Edit in MOZA Dashboard Studio, save so that `src/AZOM Truck/` holds the result, 
 - The off-screen `Data <name>` labels below the canvas (y 300 and down) bind channels plainly
   (`Telemetry.get("v1/gameData/<name>").value` as the whole first method), so every channel the logic uses is read
   as soon as the dashboard loads. Without them 1.2.0 lost the gear's crawler and DD/OD text. Add one when new logic
-  reads a channel nothing else binds plainly, and never delete them as leftovers.
+  reads a channel nothing else binds plainly, and never delete them as leftovers: remove one only with the last logic
+  that reads its channel (1.5.0 removed `ForwardGearCount` and `GearRatioType` with the old gear logic).
 - In calculations, read `.value` (not `?.value`) and test on/off channels with `Number(x) > 0`, not `!!x`, which is
   true for the text `"0"`.
 
