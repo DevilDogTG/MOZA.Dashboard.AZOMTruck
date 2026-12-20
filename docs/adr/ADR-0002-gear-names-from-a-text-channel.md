@@ -1,7 +1,7 @@
 # ADR-0002: Show the gear names SimHub reads from the game through a built-in text channel
 
 **Date:** 2026-12-18
-**Status:** accepted (supersedes ADR-0001 for the gear only)
+**Status:** accepted (supersedes ADR-0001 for the gear only); revised 2026-12-20, see Revision
 **Deciders:** Supawat Tanmanee (maintainer)
 
 ## Context
@@ -52,3 +52,20 @@ Each of the two gear elements reads one driving channel, so they keep working wh
 binding for every channel it read or only for the first.
 
 **Follow-up:** check the gear on the wheel in ETS2 and ATS (listed and unlisted trucks, reverse, crawler, OD).
+
+## Revision (2026-12-20)
+In game the Scania Opticruise OD gearbox showed `13` where the truck shows `12`. SimHub's list of gearbox names never
+applies: it compares truck ids exactly, and the game reports them with a `vehicle.` prefix (`vehicle.scania.r_2016`
+against the list's `scania.r_2016`; still so in SimHub 9.13.13). So `GearDisplayName` gives plain numbers for every
+truck unless the user names its gears in SimHub's Gear names panel.
+
+The game names gears from each gearbox's data: `crawls` (one crawler gear `C`, two `C1` `C2`) and, on the Scania OD
+box only, `transmission_names` (`C 1..12 OD`); telemetry carries neither. In ETS2 and ATS 1.62 every gearbox with
+crawler gears has 13 or 14 forward gears and is told apart by its first ratio and the game.
+
+The maintainer chose "our own rule" (over the old guess, SimHub's names, or a DevDogs plugin reading the game files):
+`VehicleTag1` stays the text channel, but its mapping is now a `js:` formula shared with Trucker Information 2.6.1.
+SimHub's `GearDisplayName` wins when it differs from the plain number (a correction, or SimHub's list once fixed);
+otherwise the rule names crawler gears from the gear count, first ratio and game. It matches all 376 gearboxes of both
+games. A gearbox added later, or a mod, gets the plain numbers past any crawler gears the rule recognises, until it is
+named in SimHub.

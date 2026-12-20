@@ -16,7 +16,6 @@ bar indicators, the damage section, the gear names and the units follow it.
   `RS21-W17-HW RGB-DU-V11`)
 - ETS2 or ATS telemetry reaching the wheel as `v1/gameData/*` channels, through the MOZA SimHub plugin with the
   [channel mappings](#channel-mappings) below
-- SimHub 9.13.12 or later, for the gear names (`VehicleTag1`). Without it the gear shows plain numbers.
 - Optional: the [DevDogs Truck Simulator](https://github.com/DevilDogTG/SimHub.Plugins.TruckSimulator) SimHub plugin
   1.2.0 or later, for the AUTO high beam icon (`AutoHighBeam`). Without it the high beam icon shows plain On.
 - Optional: the same plugin 1.5.0 or later, for values in the game's units (the `Units...` channels). Without it the
@@ -32,12 +31,15 @@ thresholds stay metric, so a gauge reads the same whatever the units.
 
 ## Gear
 
-As in Trucker Information, the gear is named the way the truck's own dashboard names it: `C1`, `C`, `OD`, `R2` and so
-on. SimHub 9.13.12 reads the names from the game (`GameData.GearDisplayName`): from your own corrections in SimHub's
-ETS2/ATS game settings (Gear names), else from its list of known gearboxes, else as plain numbers with `R` or `R1`,
-`R2`... for reverse. The built-in text channel `VehicleTag1` carries the name to the wheel, which shows it as it is
-(text channels update up to four times a second). While `VehicleTag1` is not mapped, the dashboard shows SimHub's
-plain names from the `Gear` number instead. Why a text channel: [ADR-0002](docs/adr/ADR-0002-gear-names-from-a-text-channel.md).
+As in Trucker Information, the gear is named the way the truck's own dashboard names it: crawler gears `C` (one) or
+`C1` `C2` (two), then `1`, `2`...; `OD` on Scania's Opticruise overdrive gearbox; `R` or `R1`, `R2`... for reverse.
+The game keeps these names in each gearbox's data, not in telemetry, so the `VehicleTag1` mapping (JavaScript, below,
+the same rule as Trucker Information's) recognises the gearboxes that have crawler gears by their gear count and first
+ratio (every gearbox in ETS2 and ATS 1.62). A name set in SimHub's ETS2/ATS game settings (Gear names, SimHub 9.13.12
+or later) takes precedence, for a modded gearbox for example. The built-in text channel `VehicleTag1` carries the name
+to the wheel, which shows it as it is (text channels update up to four times a second). While `VehicleTag1` is not
+mapped, the dashboard shows plain names from the `Gear` number instead. Why a text channel:
+[ADR-0002](docs/adr/ADR-0002-gear-names-from-a-text-channel.md).
 
 ## Channel mappings
 
@@ -114,10 +116,18 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `UnitsFahrenheit` | custom | `isnull([DDTruckPlugin.Units.Fahrenheit], false)` |
 | `UnitsSpeedFactor` | custom | `isnull([DDTruckPlugin.Units.SpeedFactor], 1)` |
 | `UnitsVolumeFactor` | custom | `isnull([DDTruckPlugin.Units.VolumeFactor], 1)` |
-| `VehicleTag1` | built-in | `DataCorePlugin.GameData.GearDisplayName` (text) |
+| `VehicleTag1` | built-in | JavaScript, below (text) |
 | `WaterTemperature` | custom | `TruckValues.CurrentValues.DashboardValues.WaterTemperature` |
 | `WaterTemperatureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.WaterTemperature` |
 | `Wipers` | built-in | `TruckValues.CurrentValues.DashboardValues.Wipers` |
+
+`VehicleTag1` is the gear's name, worked out SimHub-side by the same rule as Trucker Information's gear: SimHub's
+`GearDisplayName` when it holds a name of its own (a Gear names correction), else crawler gears from the gear count,
+the first gear ratio and the game, else the plain number. Its mapping, in full:
+
+```text
+js:var t = 'DataCorePlugin.GameRawData.TruckValues.'; var gear = $prop(t + 'CurrentValues.DashboardValues.GearDashboards'); if (gear === null || gear === undefined) return ''; var rev = $prop(t + 'ConstantsValues.MotorValues.ReverseGearCount') || 0; var plain = gear == 0 ? 'N' : (gear < 0 ? (rev == 1 ? 'R' : 'R' + (-gear)) : String(gear)); var named = $prop('DataCorePlugin.GameData.GearDisplayName'); if (named !== null && named !== undefined && String(named) !== '' && String(named) !== plain) return String(named); if (gear <= 0) return plain; var fwd = $prop(t + 'ConstantsValues.MotorValues.ForwardGearCount') || 0; var first = $prop(t + 'ConstantsValues.MotorValues.GearRatiosForward01') || 0; var crawls = 0; if (fwd == 14) { if (Math.abs(first - 20.81) < 0.005) { if ($prop('DataCorePlugin.CurrentGame') == 'ETS2') return gear == 1 ? 'C' : (gear == 14 ? 'OD' : String(gear - 1)); } else if (Math.abs(first - 13.28) >= 0.005) { crawls = 2; } } else if (fwd == 13 && Math.abs(first - 19.38) < 0.005) { crawls = 1; } if (gear <= crawls) return crawls == 1 ? 'C' : 'C' + gear; return String(gear - crawls);
+```
 
 `AirPressureMax` is the air gauge's full scale in psi, as in Trucker Information: the telemetry has no air tank maximum,
 so it is 145 (the game's default 10 bar tank) or the highest reading seen on the current truck, whichever is higher.
