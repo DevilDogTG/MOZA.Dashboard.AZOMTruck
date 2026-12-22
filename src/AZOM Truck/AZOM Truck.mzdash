@@ -3924,7 +3924,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "((water, oilPressure, oilTemp, air, electric) => electric > 0 && (water > 0 || oilPressure > 0 || oilTemp > 120 || air > 0))(Number(Telemetry.get(\"v1/gameData/WaterTemperatureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
+                                "((water, oilPressure, oilTemp, air, noAir, electric) => electric > 0 && (water > 0 || oilPressure > 0 || oilTemp > 120 || (air > 0 && !(noAir > 0))))(Number(Telemetry.get(\"v1/gameData/WaterTemperatureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/NoAirSystem\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -3991,7 +3991,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "((oilTemp, airCritical, electric) => electric > 0 && (oilTemp > 130 || airCritical > 0))(Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureCritical\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
+                                "((oilTemp, airCritical, noAir, electric) => electric > 0 && (oilTemp > 130 || (airCritical > 0 && !(noAir > 0))))(Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureCritical\").value), Number(Telemetry.get(\"v1/gameData/NoAirSystem\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7282,6 +7282,13 @@
                     "actions": {
                     },
                     "binding": {
+                        "general.visible": {
+                            "methods": [
+                                "!(Number(Telemetry.get(\"v1/gameData/NoAirSystem\").value) > 0)",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        },
                         "linearGauge.alternateStyle.useAlternateStyle": {
                             "methods": [
                                 "Telemetry.get(\"v1/gameData/AirPressureWarning\").value",
@@ -7291,7 +7298,7 @@
                         },
                         "linearGauge.value": {
                             "methods": [
-                                "((air, max) => Math.min(100, air / Math.max(145, max) * 100))(parseFloat(Telemetry.get(\"v1/gameData/AirPressure\").value) || 0, parseFloat(Telemetry.get(\"v1/gameData/AirPressureMax\").value) || 0)",
+                                "((air, max, min) => {\n  // The truck's emergency level (empty: the brakes lock) to its full tank, as in Trucker Information 2.7.0.\n  // AirPressureMax unmapped: the game's ETS2 tank, 10 bar.\n  const top = max > 0 ? max : 145.04;\n  const span = top - min;\n  return span > 0 ? Math.max(0, Math.min(100, (air - min) / span * 100)) : 0;\n})(parseFloat(Telemetry.get(\"v1/gameData/AirPressure\").value) || 0, parseFloat(Telemetry.get(\"v1/gameData/AirPressureMax\").value) || 0, parseFloat(Telemetry.get(\"v1/gameData/AirPressureMin\").value) || 0)",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7436,7 +7443,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/AirPressureWarning\").value",
+                                "((on, noAir) => on > 0 && !(noAir > 0))(Number(Telemetry.get(\"v1/gameData/AirPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/NoAirSystem\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7503,7 +7510,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/AirPressureCritical\").value",
+                                "((on, noAir) => on > 0 && !(noAir > 0))(Number(Telemetry.get(\"v1/gameData/AirPressureCritical\").value), Number(Telemetry.get(\"v1/gameData/NoAirSystem\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -11515,6 +11522,204 @@
                         "shadowDirection": 0
                     },
                     "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/AirPressureMin\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 0,
+                        "y": 348
+                    },
+                    "id": 233,
+                    "macros": {
+                    },
+                    "name": "Data AirPressureMin",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/NoAirSystem\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 78,
+                        "y": 348
+                    },
+                    "id": 234,
+                    "macros": {
+                    },
+                    "name": "Data NoAirSystem",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
                 }
             ],
             "effect": {
@@ -11665,14 +11870,14 @@
         "MD5/2752b843d722cbf88a8a7632c54a36f3.png",
         "MD5/37b38ebd376b7e9592525889f1e0cdda.png"
     ],
-    "lastModified": 1797912698,
+    "lastModified": 1797912708,
     "macros": {
     },
     "name": "AZOM Truck",
     "plugins": [
     ],
     "type": "Window.qml",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "window": {
         "GUID": "YehQDYWhTVpMW7mLf22ic5WLcxZ9Tj5r",
         "defaultScreenId": 0,
