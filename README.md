@@ -6,7 +6,7 @@ oil and water temperatures, air pressure, warning lights, truck and trailer dama
 
 It carries the information of the SimHub dashboard
 [Trucker Information](https://github.com/DevilDogTG/SimHub.Dashboards.TruckerInfomation) in a smaller layout: the top
-bar indicators, the damage section, the gear names and the units follow it.
+bar indicators, the damage section, the gear names, the units and the oil and air gauges follow it.
 
 ![AZOM Truck](src/AZOM%20Truck/1.png)
 
@@ -20,6 +20,8 @@ bar indicators, the damage section, the gear names and the units follow it.
   1.2.0 or later, for the AUTO high beam icon (`AutoHighBeam`). Without it the high beam icon shows plain On.
 - Optional: the same plugin 1.5.0 or later, for values in the game's units (the `Units...` channels). Without it the
   dashboard shows metric units.
+- Optional: the same plugin 1.18.0 or later, for the air gauge's full tank per truck model (`AirPressureMax`) and for
+  hiding the air gauge in a vehicle with no air system (`NoAirSystem`). Without it see [Oil and air](#oil-and-air).
 
 ## Units
 
@@ -40,6 +42,21 @@ or later) takes precedence, for a modded gearbox for example. The built-in text 
 to the wheel, which shows it as it is (text channels update up to four times a second). While `VehicleTag1` is not
 mapped, the dashboard shows plain names from the `Gear` number instead. Why a text channel:
 [ADR-0002](docs/adr/ADR-0002-gear-names-from-a-text-channel.md).
+
+## Oil and air
+
+As in Trucker Information, the oil temperature gauge runs from 40 to 150 °C (the game's own ATS oil gauges run 38-149
+°C), so normal running sits mid-gauge. The game gives no oil temperature warning, so the dashboard sets its own: the
+Hot icon, the gauge's red colour and the Caution warning come on above 120 °C, and the Caution light turns critical
+above 130 °C.
+
+The air pressure gauge runs from the truck's emergency brake level (`AirPressureMin`; an empty gauge means the brakes
+lock) to its full tank (`AirPressureMax`). The game does not report how much the tank holds, so the DevDogs plugin
+learns it for each truck model and keeps it after SimHub restarts (`Air.TankMax`, plugin 1.18.0 or later). With an
+older plugin the mapping starts at the game's own tank (ETS2 10 bar, ATS 8.5 bar) and grows to the highest pressure
+seen on the truck while SimHub runs. In a vehicle with no air system (the ATS Road Trip cars) `NoAirSystem` hides the
+gauge and the air warning icons and keeps air out of the Caution light. While these channels are not mapped, the
+gauge starts at 0, its full scale is 145 psi and the air shows as before.
 
 ## Channel mappings
 
@@ -64,6 +81,7 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `AirPressure` | built-in | `TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure` |
 | `AirPressureCritical` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressureEmergency` |
 | `AirPressureMax` | custom | JavaScript, below |
+| `AirPressureMin` | custom | `isnull([TruckValues.ConstantsValues.WarningFactorValues.AirPressureEmergency], 0)` |
 | `AirPressureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.AirPressure` |
 | `AutoHighBeam` | custom | `isnull([DDTruckPlugin.Lights.AutoHighBeam], false)` |
 | `BatteryVoltageWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.BatteryVoltage` |
@@ -95,9 +113,9 @@ Paths are relative to `DataCorePlugin.GameRawData.`, except those that start wit
 | `LBlinker` | built-in | `TruckValues.CurrentValues.LightsValues.BlinkerLeftOn` |
 | `LowBeamLight` | built-in | `TruckValues.CurrentValues.LightsValues.BeamLow` |
 | `NavigationSpeedLimit` | built-in | `NavigationValues.SpeedLimit.Kph` |
+| `NoAirSystem` | custom | `if(isnull([DDTruckPlugin.Air.HasAir], true), 0, 1)` |
 | `OilPressureWarning` | custom | `TruckValues.CurrentValues.DashboardValues.WarningValues.OilPressure` |
 | `OilTemperature` | custom | `TruckValues.CurrentValues.DashboardValues.OilTemperature` |
-| `OilTemperatureWarning` | custom | `[TruckValues.CurrentValues.DashboardValues.OilTemperature] > 99` |
 | `ParkLight` | custom | `TruckValues.CurrentValues.LightsValues.Parking` |
 | `ParkingBrake` | built-in | `TruckValues.CurrentValues.MotorValues.BrakeValues.ParkingBrake` |
 | `RBlinker` | built-in | `TruckValues.CurrentValues.LightsValues.BlinkerRightOn` |
@@ -129,13 +147,14 @@ the first gear ratio and the game, else the plain number. Its mapping, in full:
 js:var t = 'DataCorePlugin.GameRawData.TruckValues.'; var gear = $prop(t + 'CurrentValues.DashboardValues.GearDashboards'); if (gear === null || gear === undefined) return ''; var rev = $prop(t + 'ConstantsValues.MotorValues.ReverseGearCount') || 0; var plain = gear == 0 ? 'N' : (gear < 0 ? (rev == 1 ? 'R' : 'R' + (-gear)) : String(gear)); var named = $prop('DataCorePlugin.GameData.GearDisplayName'); if (named !== null && named !== undefined && String(named) !== '' && String(named) !== plain) return String(named); if (gear <= 0) return plain; var fwd = $prop(t + 'ConstantsValues.MotorValues.ForwardGearCount') || 0; var first = $prop(t + 'ConstantsValues.MotorValues.GearRatiosForward01') || 0; var crawls = 0; if (fwd == 14) { if (Math.abs(first - 20.81) < 0.005) { if ($prop('DataCorePlugin.CurrentGame') == 'ETS2') return gear == 1 ? 'C' : (gear == 14 ? 'OD' : String(gear - 1)); } else if (Math.abs(first - 13.28) >= 0.005) { crawls = 2; } } else if (fwd == 13 && Math.abs(first - 19.38) < 0.005) { crawls = 1; } if (gear <= crawls) return crawls == 1 ? 'C' : 'C' + gear; return String(gear - crawls);
 ```
 
-`AirPressureMax` is the air gauge's full scale in psi, as in Trucker Information: the telemetry has no air tank maximum,
-so it is 145 (the game's default 10 bar tank) or the highest reading seen on the current truck, whichever is higher.
-Readings of 250 and above are ignored as glitches. The dashboard shows the air pressure as a share of it, and falls back
-to 145 when the channel is not mapped. Its mapping, in full:
+`AirPressureMax` is the air gauge's full scale in psi, as in Trucker Information: the DevDogs plugin's `Air.TankMax`
+(the tank it learned for this truck model) when there is one, else the game's own tank (ETS2 145.04, ATS 123.28) or
+the highest reading seen on the current truck, whichever is higher. Readings of 250 and above are ignored as glitches.
+The dashboard shows the air pressure as a share of the span from `AirPressureMin` to it, and takes 145.04 when the
+channel is not mapped. Its mapping, in full:
 
 ```text
-js:var truck = $prop('DataCorePlugin.GameRawData.TruckValues.ConstantsValues.Id') || ''; var p = $prop('DataCorePlugin.GameRawData.TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure') || 0; var peaks = typeof root === 'undefined' ? {} : (root['airPeaks'] = root['airPeaks'] || {}); var peak = peaks[truck] || 0; if (p > peak && p < 250) { peak = p; peaks[truck] = peak; } return Math.max(145, Math.ceil(peak));
+js:var tank = $prop('DDTruckPlugin.Air.TankMax'); if (tank != null && tank > 0) return tank; var truck = $prop('DataCorePlugin.GameRawData.TruckValues.ConstantsValues.Id') || ''; var p = $prop('DataCorePlugin.GameRawData.TruckValues.CurrentValues.MotorValues.BrakeValues.AirPressure') || 0; var peaks = typeof root === 'undefined' ? {} : (root['airPeaks'] = root['airPeaks'] || {}); var peak = peaks[truck] || 0; if (p > peak && p < 250) { peak = p; peaks[truck] = peak; } var floor = $prop('DataCorePlugin.CurrentGame') == 'ATS' ? 123.28 : 145.04; return Math.max(floor, peak);
 ```
 
 ## Layout
