@@ -3924,7 +3924,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "((water, oilPressure, oilTemp, air, electric) => electric > 0 && (water > 0 || oilPressure > 0 || oilTemp > 99 || air > 0))(Number(Telemetry.get(\"v1/gameData/WaterTemperatureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
+                                "((water, oilPressure, oilTemp, air, electric) => electric > 0 && (water > 0 || oilPressure > 0 || oilTemp > 120 || air > 0))(Number(Telemetry.get(\"v1/gameData/WaterTemperatureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureWarning\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -3991,7 +3991,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "((oilTemp, airCritical, electric) => electric > 0 && (oilTemp > 105 || airCritical > 0))(Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureCritical\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
+                                "((oilTemp, airCritical, electric) => electric > 0 && (oilTemp > 130 || airCritical > 0))(Number(Telemetry.get(\"v1/gameData/OilTemperature\").value), Number(Telemetry.get(\"v1/gameData/AirPressureCritical\").value), Number(Telemetry.get(\"v1/gameData/ElectricEnabled\").value))",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7570,14 +7570,14 @@
                     "binding": {
                         "linearGauge.alternateStyle.useAlternateStyle": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/OilTemperatureWarning\").value",
+                                "Number(Telemetry.get(\"v1/gameData/OilTemperature\").value) > 120",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
                         },
                         "linearGauge.value": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/OilTemperature\").value",
+                                "((temp) => Math.max(0, Math.min(100, (temp - 40) / 110 * 100)))(parseFloat(Telemetry.get(\"v1/gameData/OilTemperature\").value) || 0)",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -7645,7 +7645,7 @@
                         },
                         "gaugeImage": "",
                         "gaugeOrientation": "Horizontal",
-                        "maximum": 120,
+                        "maximum": 100,
                         "minimum": 0,
                         "value": 20
                     },
@@ -7821,7 +7821,7 @@
                     "binding": {
                         "general.visible": {
                             "methods": [
-                                "Telemetry.get(\"v1/gameData/OilTemperatureWarning\").value",
+                                "Number(Telemetry.get(\"v1/gameData/OilTemperature\").value) > 120",
                                 "_result"
                             ],
                             "type": "METHOD_CHAINING"
@@ -11416,6 +11416,105 @@
                         "shadowDirection": 0
                     },
                     "type": "Text.qml"
+                },
+                {
+                    "actions": {
+                    },
+                    "binding": {
+                        "text.text": {
+                            "methods": [
+                                "Telemetry.get(\"v1/gameData/OilTemperature\").value",
+                                "_result"
+                            ],
+                            "type": "METHOD_CHAINING"
+                        }
+                    },
+                    "borderStyle": {
+                        "allBorders": 0,
+                        "allCornerRadius": 0,
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "bordersBottom": 0,
+                        "bordersLeft": 0,
+                        "bordersRight": 0,
+                        "bordersTop": 0,
+                        "radiusBottomLeft": 0,
+                        "radiusBottomRight": 0,
+                        "radiusTopLeft": 0,
+                        "radiusTopRight": 0
+                    },
+                    "children": [
+                    ],
+                    "effect": {
+                        "blinkDelay": 250,
+                        "blinkEnabled": false,
+                        "blurRadius": 0,
+                        "gravitySensorEnabled": false,
+                        "opacity": 100,
+                        "outerShadow": {
+                            "blur": 0,
+                            "color": {
+                                "color": "#00000000",
+                                "type": "SOLID"
+                            },
+                            "depth": 0,
+                            "direction": 0
+                        },
+                        "rotation": 0
+                    },
+                    "general": {
+                        "backgroundColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "borderRadius": 0,
+                        "borderWidth": 0,
+                        "height": 22,
+                        "locked": true,
+                        "visible": true,
+                        "width": 76,
+                        "x": 546,
+                        "y": 300
+                    },
+                    "id": 232,
+                    "macros": {
+                    },
+                    "name": "Data OilTemperature",
+                    "plugins": [
+                    ],
+                    "text": {
+                        "fontColor": {
+                            "color": "#FFFFFFFF",
+                            "type": "SOLID"
+                        },
+                        "fontFamily": "FRIZON",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "horizontalAlignment": "AlignCenter",
+                        "paddingBottom": 0,
+                        "paddingLeft": 0,
+                        "paddingRight": 0,
+                        "paddingTop": 0,
+                        "text": "0",
+                        "verticalAlignment": "AlignCenter",
+                        "wrapText": false
+                    },
+                    "textEffect": {
+                        "shadowBlur": 0,
+                        "shadowColor": {
+                            "color": "#00000000",
+                            "type": "SOLID"
+                        },
+                        "shadowDepth": 0,
+                        "shadowDirection": 0
+                    },
+                    "type": "Text.qml"
                 }
             ],
             "effect": {
@@ -11566,14 +11665,14 @@
         "MD5/2752b843d722cbf88a8a7632c54a36f3.png",
         "MD5/37b38ebd376b7e9592525889f1e0cdda.png"
     ],
-    "lastModified": 1797612350,
+    "lastModified": 1797912698,
     "macros": {
     },
     "name": "AZOM Truck",
     "plugins": [
     ],
     "type": "Window.qml",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "window": {
         "GUID": "YehQDYWhTVpMW7mLf22ic5WLcxZ9Tj5r",
         "defaultScreenId": 0,
